@@ -207,8 +207,8 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     ], 'Posto: abre às 5h'),
 
     gas: (wd, min) => seg(min, [
-      [450, 1260, 'open', 'Ultragaz: aberto'],
-      [1260, 1320, 'soon', 'Ultragaz: entrega até 22h']
+      [450, 1200, 'open', 'Ultragaz: aberto'],
+      [1200, 1260, 'soon', 'Ultragaz: entrega até 21h']
     ], 'Ultragaz: abre às 7h30'),
 
     murilo: (wd, min) => {
