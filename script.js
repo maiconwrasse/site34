@@ -379,8 +379,9 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
       if (atEnd()) track.scrollTo({ left: 0, behavior: 'smooth' });
       else go(1);
     }
-    if (interval > 0) setInterval(tick, interval);
-    function nudge() { paused = true; clearTimeout(resumeTO); resumeTO = setTimeout(() => { paused = false; }, 9000); }
+    const semAnimacao = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (interval > 0 && !semAnimacao) setInterval(tick, interval);
+    function nudge() { paused = true; clearTimeout(resumeTO); resumeTO = setTimeout(() => { resumeTO = null; paused = box.matches(':hover'); }, 9000); }
     box.addEventListener('mouseenter', () => { paused = true; });
     box.addEventListener('mouseleave', () => { if (!resumeTO) paused = false; });
     if ('IntersectionObserver' in window) {
