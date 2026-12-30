@@ -356,7 +356,7 @@
     var bs = d.bairros_30 || [];
     var maxB = Math.max.apply(null, bs.map(function (b) { return b.pedidos; }).concat([1]));
     $("bairros").innerHTML = bs.length ? bs.slice(0, 15).map(function (b) {
-      return '<div class="barra-linha" title="Gás ' + b.gas + ' &middot; Marmitas ' + b.marmita + '"><span>' + esc(b.bairro) + '</span>' +
+      return '<div class="barra-linha" title="Gás ' + fmtNum(b.gas) + ' &middot; Marmitas ' + fmtNum(b.marmita) + '"><span>' + esc(b.bairro) + '</span>' +
         '<div class="trilho"><div class="cheio" style="width:' + (b.pedidos / maxB * 100) + '%"></div></div>' +
         '<span class="valor"><b>' + fmtNum(b.pedidos) + '</b>' + (b.faturamento ? " &middot; " + fmtReaisCurto(b.faturamento) : "") + '</span></div>';
     }).join("") : '<p class="detalhe">Ainda sem pedidos com bairro.</p>';
@@ -428,15 +428,15 @@
       var reserva = p.setor === "reserva";
       var venda;
       if (p.situacao === "pendente") {
-        venda = '<div class="venda" data-id="' + p.id + '">' +
+        venda = '<div class="venda" data-id="' + esc(p.id) + '">' +
           (reserva ? "" : '<input class="pequeno" type="text" inputmode="decimal" placeholder="Valor R$" aria-label="Valor do pedido" data-campo="valor">' +
             '<select class="pequeno" aria-label="Bairro" data-campo="bairro">' + opcoesBairro(p.bairro) + '</select>') +
           '<button class="pequeno" type="button" data-marcar="entregue">' + (reserva ? "Confirmada" : "Entregue") + '</button>' +
           '<button class="pequeno" type="button" data-marcar="cancelado">Cancelado</button></div>';
       } else {
         var txt = p.situacao === "entregue" ? (reserva ? "Confirmada" : "Entregue") : "Cancelado";
-        venda = '<div class="venda" data-id="' + p.id + '"><span class="selo ' + (p.situacao === "entregue" ? "forte" : "") + '">' + txt + '</span>' +
-          '<span class="fechado">' + [p.valor ? fmtReais(p.valor) : "", p.bairro || ""].filter(Boolean).join(" &middot; ") + '</span>' +
+        venda = '<div class="venda" data-id="' + esc(p.id) + '"><span class="selo ' + (p.situacao === "entregue" ? "forte" : "") + '">' + txt + '</span>' +
+          '<span class="fechado">' + [p.valor ? fmtReais(p.valor) : "", esc(p.bairro || "")].filter(Boolean).join(" &middot; ") + '</span>' +
           '<button class="pequeno" type="button" data-marcar="pendente">Desfazer</button></div>';
       }
       return '<tr><td data-rotulo="Quando" style="white-space:nowrap">' + fmtQuando(p.quando) + '</td>' +
