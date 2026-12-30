@@ -1,6 +1,16 @@
 {
   "posts": [
     {
+      "slug": "restaurante-pet-friendly-em-frederico-westphalen",
+      "url": "/blog/restaurante-pet-friendly-em-frederico-westphalen/",
+      "titulo": "Restaurante pet friendly na BR-386, em Frederico Westphalen",
+      "descricao": "Seu pet fica com você na área externa do restaurante. Como funciona, os horários e o que levar para a parada.",
+      "categoria": "Restaurante",
+      "data": "2026-12-30",
+      "imagem": "/blog/restaurante-pet-friendly-em-frederico-westphalen/capa.webp",
+      "alt": "Cachorro golden retriever sentado na área externa do Restaurante Complexo 34, entre as mesas"
+    },
+    {
       "slug": "checklist-do-carro-antes-de-pegar-a-estrada",
       "url": "/blog/checklist-do-carro-antes-de-pegar-a-estrada/",
       "titulo": "Checklist do carro antes de pegar a estrada",

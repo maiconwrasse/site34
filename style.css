@@ -1338,7 +1338,7 @@ body { font-family: var(--fu); background: var(--black); color: var(--white); ov
   letter-spacing: .02em; color: var(--white); margin-bottom: 18px;
 }
 .article__lead { font-size: 18px; font-weight: 300; line-height: 1.65; color: var(--w80); margin-bottom: 8px; }
-.article__cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 3px; margin: 36px 0 44px; display: block; }
+.article__cover { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 3px; margin: 36px 0 44px; display: block; }
 .article__body { font-size: 17px; font-weight: 300; line-height: 1.85; color: var(--w80); }
 .article__body p { margin-bottom: 24px; }
 .article__body h2 { font-family: var(--fd); font-size: 34px; letter-spacing: .02em; color: var(--white); margin: 50px 0 18px; }

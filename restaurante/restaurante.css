@@ -512,6 +512,32 @@ body { background: var(--r-ink); }
   .rcta__back { width: 100%; justify-content: center; }
 }
 /* ═════════════════════════════════════════════════════════════
+   PET FRIENDLY — foto + texto (títulos reaproveitam .rmap__*)
+═════════════════════════════════════════════════════════════ */
+.rpet {
+  background: var(--r-ink);
+  border-top: 1px solid var(--r-line);
+  padding: clamp(64px, 8vw, 110px) 20px;
+  scroll-margin-top: 76px;
+}
+.rpet__grid {
+  max-width: 1120px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+}
+.rpet__img {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover;
+  border: 1px solid var(--r-line); border-radius: 4px;
+}
+@media (max-width: 860px) {
+  .rpet__grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  .rpet__info .rbtn { width: 100%; box-sizing: border-box; justify-content: center; }
+}
+/* ═════════════════════════════════════════════════════════════
    COMO CHEGAR — split (info + mapa emoldurado)
 ═════════════════════════════════════════════════════════════ */
 .rmap {
