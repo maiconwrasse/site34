@@ -1,6 +1,16 @@
 {
   "posts": [
     {
+      "slug": "pode-cachorro-em-restaurante-no-rs",
+      "url": "/blog/pode-cachorro-em-restaurante-no-rs/",
+      "titulo": "Pode cachorro em restaurante? O que diz a regra no RS",
+      "descricao": "Salão interno, área externa e cão-guia: o que a norma do Rio Grande do Sul permite e o que o restaurante precisa cumprir.",
+      "categoria": "Dicas de estrada",
+      "data": "2026-12-30",
+      "imagem": "/blog/pode-cachorro-em-restaurante-no-rs/capa.webp",
+      "alt": "Salão do Restaurante Complexo 34 com o título Pode cachorro em restaurante?"
+    },
+    {
       "slug": "restaurante-pet-friendly-em-frederico-westphalen",
       "url": "/blog/restaurante-pet-friendly-em-frederico-westphalen/",
       "titulo": "Restaurante pet friendly na BR-386, em Frederico Westphalen",
