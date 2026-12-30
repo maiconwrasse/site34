@@ -502,15 +502,13 @@
   <div class="blog__ambient"></div>
   <div class="container">
 
-    <div class="sec-label sec-label--center sec-label--orange reveal">Blog</div>
-    <h2 class="blog__title reveal">Notícias e dicas</h2>
-    <p class="blog__sub reveal">Novidades da casa e informações úteis para quem roda na BR-386</p>
+    <header class="news__head">
+      <h2 class="news__title">Notícias e dicas</h2>
+      <a href="/blog/" class="news__all">Ver todas as matérias</a>
+    </header>
 
-    <div class="blog__track js-blog-track" data-limit="6" data-autoplay="4500" data-hint="top"></div>
-
-    <div class="blog__all reveal">
-      <a href="/blog/" class="blog__all-link">Ver todas as matérias</a>
-    </div>
+    <!-- Montado pelo script.js a partir do /posts.json -->
+    <div class="news js-news" data-destaques="4" data-mais="3"></div>
 
   </div>
 </section>

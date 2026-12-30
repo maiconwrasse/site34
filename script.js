@@ -326,7 +326,6 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
 /* ── CARROSSEL (serviços + avaliações): autoplay, arrasto, setas, dica ── */
 (function () {
   document.querySelectorAll('.js-carousel').forEach(setup);
-  window.__c34Carousel = setup;   // usado pelo módulo do blog
 
   function arrow(dir) {
     const b = document.createElement('button');
@@ -429,11 +428,11 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
   }
 })();
 
-/* ── BLOG: chamadas na home (.js-blog-track) e listagem completa (.js-post-grid) ── */
+/* ── BLOG: portal de notícias na home (.js-news) e listagem completa (.js-post-grid) ── */
 (function () {
-  const track = document.querySelector('.js-blog-track');
+  const news  = document.querySelector('.js-news');
   const grid  = document.querySelector('.js-post-grid');
-  if (!track && !grid) return;
+  if (!news && !grid) return;
 
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -470,6 +469,89 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     '</a>';
   }
 
+  // ── Portal da home. PC: manchete em rodízio + "Últimas" + fileira "Leia também".
+  //    Celular: cartões grandes de deslizar para o lado.
+  //    No posts.json: "destaque": true fixa a matéria como principal;
+  //    "tituloCurto" é a manchete usada só aqui;
+  //    "imagemVertical" (900x1200, sem texto) é a foto usada no celular.
+  function img(p, cls, eager, vertical) {
+    return '<span class="' + cls + '"><picture>' +
+      (vertical && p.imagemVertical ? '<source media="(max-width: 700px)" srcset="' + esc(p.imagemVertical) + '" />' : '') + '<img src="' + esc(p.imagem) + '" alt="' + esc(p.alt || p.titulo) + '" ' +
+      'width="1200" height="675" decoding="async" loading="' + (eager ? 'eager' : 'lazy') + '" ' +
+      'onerror="this.style.display=\'none\'" /></picture></span>';
+  }
+  function meta(p) {
+    return '<span class="news__meta"><span class="news__tag">' + esc(p.categoria) + '</span>' +
+      '<time datetime="' + esc(p.data) + '">' + dataBR(p.data) + '</time></span>';
+  }
+
+  function montarPortal(el, posts) {
+    const nDest = parseInt(el.dataset.destaques || '4', 10);
+    const nMais = parseInt(el.dataset.mais || '3', 10);
+    const dest = posts.slice(0, nDest), mais = posts.slice(nDest, nDest + nMais);
+
+    el.innerHTML =
+      '<div class="news__top">' +
+        '<div class="news__main">' + dest.map((p, i) =>
+          '<a class="news__slide" href="' + esc(p.url) + '">' + img(p, 'news__img', i === 0, true) + '<div class="news__cap">' + meta(p) +
+            '<h3 class="news__h">' + esc(p.tituloCurto || p.titulo) + '</h3>' +
+            '<p class="news__desc">' + esc(p.descricao) + '</p></div></a>').join('') +
+        '</div>' +
+        '<div class="news__steps" aria-hidden="true">' + dest.map(() => '<i><b></b></i>').join('') + '</div>' +
+        '<div class="news__side"><div class="news__label">Últimas</div>' + dest.map(p =>
+          '<a class="news__item" href="' + esc(p.url) + '">' + img(p, 'news__thumb', false) +
+            '<span class="news__txt">' + meta(p) + '<span class="news__t">' + esc(p.tituloCurto || p.titulo) + '</span></span>' +
+            '<i class="news__bar" aria-hidden="true"></i></a>').join('') +
+        '</div>' +
+      '</div>' +
+      (mais.length ? '<div class="news__label news__label--more">Leia também</div><div class="news__more">' + mais.map(p =>
+        '<a class="news__card" href="' + esc(p.url) + '">' + img(p, 'news__img', false) +
+          '<span class="news__txt">' + meta(p) + '<span class="news__t">' + esc(p.tituloCurto || p.titulo) + '</span></span></a>').join('') + '</div>' : '');
+
+    const main   = el.querySelector('.news__main');
+    const slides = [...el.querySelectorAll('.news__slide')];
+    const itens  = [...el.querySelectorAll('.news__item')];
+    const passos = [...el.querySelectorAll('.news__steps i')];
+    const celular = window.matchMedia('(max-width: 700px)');
+    let atual = -1;
+    function mostrar(i) {
+      atual = i;
+      const cel = celular.matches;   // no celular todos os cartões ficam acessíveis
+      slides.forEach((s, k) => {
+        s.classList.toggle('is-on', k === i);
+        s.setAttribute('aria-hidden', cel || k === i ? 'false' : 'true');
+        s.tabIndex = cel || k === i ? 0 : -1;
+      });
+      [itens, passos].forEach(l => l.forEach((s, k) => s.classList.toggle('is-on', k === i)));
+    }
+    mostrar(0);
+    if (slides.length < 2) return;
+
+    // O tempo de cada manchete é a duração da barra (CSS): quando ela enche, passa para a próxima.
+    // No PC pausa com mouse ou foco em cima; no celular para de vez quando a pessoa toca nos cartões.
+    const passo = () => slides[1].offsetLeft - slides[0].offsetLeft;
+    const proxima = i => (i + 1) % slides.length;
+    itens.forEach((it, i) => {
+      it.querySelector('.news__bar').addEventListener('animationend', () => mostrar(proxima(i)));
+      it.addEventListener('mouseenter', () => mostrar(i));
+    });
+    passos.forEach((it, i) => it.addEventListener('animationend', () => {
+      main.scrollTo({ left: proxima(i) * passo(), behavior: 'smooth' });
+    }));
+    main.addEventListener('scroll', () => {
+      if (!celular.matches) return;
+      const fim = main.scrollLeft + main.clientWidth >= main.scrollWidth - 4;
+      const i = fim ? slides.length - 1 : Math.round(main.scrollLeft / passo());
+      if (i !== atual) mostrar(i);
+    }, { passive: true });
+    main.addEventListener('pointerdown', () => el.classList.add('is-user'));
+    celular.addEventListener('change', () => { main.scrollLeft = 0; mostrar(0); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => es.forEach(e => el.classList.toggle('is-out', !e.isIntersecting)), { threshold: 0.1 })
+        .observe(el.querySelector('.news__top'));
+    }
+  }
+
   function esconderSecao() {
     const sec = document.getElementById('blog');
     if (sec) sec.style.display = 'none';
@@ -482,15 +564,9 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
         .filter(p => p && p.titulo && p.url)
         .sort((a, b) => String(b.data).localeCompare(String(a.data)));
 
-      if (track) {
-        const limite = parseInt(track.dataset.limit || '6', 10);
-        const lista = posts.slice(0, limite);
-        if (!lista.length) { esconderSecao(); }
-        else {
-          track.innerHTML = lista.map((p, i) => card(p, i < 2)).join('');
-          track.classList.add('js-carousel');
-          if (typeof window.__c34Carousel === 'function') window.__c34Carousel(track);
-        }
+      if (news) {
+        if (posts.length) montarPortal(news, posts.filter(p => p.destaque).concat(posts.filter(p => !p.destaque)));
+        else esconderSecao();
       }
 
       if (grid) {
