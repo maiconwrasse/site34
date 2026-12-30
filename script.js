@@ -254,22 +254,64 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     }
   };
 
+  // Datas com horário especial (AAAA-MM-DD). Fora delas vale o SCHED normal.
+  const ESPECIAL = {
+    '2026-12-31': {
+      posto: min => seg(min, [
+        [300, 1200, 'open', 'Posto: aberto'],
+        [1200, 1260, 'soon', 'Posto: fecha às 21h']
+      ], min < 300 ? 'Posto: abre às 5h' : 'Posto: abre amanhã às 5h'),
+      gas: min => seg(min, [
+        [420, 1200, 'open', 'Ultragaz: aberto'],
+        [1200, 1260, 'soon', 'Ultragaz: atende até 21h']
+      ], min < 420 ? 'Ultragaz: abre às 7h' : 'Ultragaz: abre amanhã às 7h'),
+      murilo: min => seg(min, [
+        [480, 660, 'open', 'Murilo Pneus: aberto'],
+        [660, 720, 'soon', 'Murilo Pneus: fecha ao meio-dia']
+      ], min < 480 ? 'Murilo Pneus: abre às 8h' : 'Murilo Pneus: abre sábado às 8h'),
+      rest: min => seg(min, [
+        [420, 600, 'open', 'Restaurante: servindo café da manhã'],
+        [600, 690, 'open', 'Restaurante: próximo de servir almoço'],
+        [690, 780, 'open', 'Restaurante: servindo almoço'],
+        [780, 810, 'open', 'Restaurante: almoço até 13h30'],
+        [810, 960, 'open', 'Restaurante: servindo lanches'],
+        [960, 1020, 'soon', 'Restaurante: atende até 17h']
+      ], min < 420 ? 'Restaurante: abre às 7h' : 'Restaurante: abre amanhã às 7h')
+    },
+    '2027-01-01': {
+      gas: min => seg(min, [
+        [420, 1200, 'open', 'Ultragaz: aberto'],
+        [1200, 1260, 'soon', 'Ultragaz: atende até 21h']
+      ], min < 420 ? 'Ultragaz: abre às 7h' : 'Ultragaz: abre amanhã às 7h30'),
+      murilo: () => ({ estado: 'closed', texto: 'Murilo Pneus: abre sábado às 8h' }),
+      rest: min => seg(min, [
+        [420, 600, 'open', 'Restaurante: servindo café da manhã'],
+        [600, 690, 'open', 'Restaurante: próximo de servir almoço'],
+        [690, 780, 'open', 'Restaurante: servindo almoço de Ano Novo'],
+        [780, 810, 'open', 'Restaurante: almoço até 13h30'],
+        [810, 960, 'open', 'Restaurante: servindo lanches'],
+        [960, 1020, 'soon', 'Restaurante: atende até 17h']
+      ], min < 420 ? 'Restaurante: abre às 7h' : 'Restaurante: abre amanhã às 6h')
+    }
+  };
+
   const CHIP = { posto: 'st-posto', rest: 'st-rest', gas: 'st-gas', murilo: 'st-murilo' };
 
   function nowBSB() {
-    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
     const m = {}; parts.forEach(p => m[p.type] = p.value);
     const wd = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 }[m.weekday];
     let h = parseInt(m.hour, 10); if (h === 24) h = 0;
-    return { wd, min: h * 60 + parseInt(m.minute, 10) };
+    return { wd, min: h * 60 + parseInt(m.minute, 10), dia: m.year + '-' + m.month + '-' + m.day };
   }
 
   function update() {
-    const { wd, min } = nowBSB();
+    const { wd, min, dia } = nowBSB();
+    const especial = ESPECIAL[dia] || {};
     Object.keys(CHIP).forEach(k => {
       const chip = document.getElementById(CHIP[k]);
       if (!chip) return;
-      const { estado, texto } = SCHED[k](wd, min);
+      const { estado, texto } = especial[k] ? especial[k](min) : SCHED[k](wd, min);
       chip.classList.remove('is-open', 'is-soon', 'is-closed');
       chip.classList.add(estado === 'open' ? 'is-open' : estado === 'soon' ? 'is-soon' : 'is-closed');
       chip.querySelector('.status-chip__txt').textContent = texto;
