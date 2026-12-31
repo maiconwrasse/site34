@@ -472,6 +472,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
   // ── Portal da home. PC: manchete em rodízio + "Últimas" + fileira "Leia também".
   //    Celular: cartões grandes de deslizar para o lado.
   //    No posts.json: "destaque": true fixa a matéria como principal;
+  //    "destaqueAte": "AAAA-MM-DD" põe a matéria na frente até essa data, inclusive;
   //    "tituloCurto" é a manchete usada só aqui;
   //    "imagemVertical" (900x1200, sem texto) é a foto usada no celular.
   function img(p, cls, eager, vertical) {
@@ -565,7 +566,11 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
         .sort((a, b) => String(b.data).localeCompare(String(a.data)));
 
       if (news) {
-        if (posts.length) montarPortal(news, posts.filter(p => p.destaque).concat(posts.filter(p => !p.destaque)));
+        if (posts.length) {
+          const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+          const peso = p => p.destaqueAte && p.destaqueAte >= hoje ? 2 : (p.destaque ? 1 : 0);
+          montarPortal(news, posts.slice().sort((a, b) => peso(b) - peso(a)));
+        }
         else esconderSecao();
       }
 

@@ -1,6 +1,18 @@
 {
   "posts": [
     {
+      "slug": "almoco-de-ano-novo-cardapio-1-de-janeiro",
+      "url": "/blog/almoco-de-ano-novo-cardapio-1-de-janeiro/",
+      "titulo": "Almoço de Ano Novo: o cardápio do dia 1º",
+      "descricao": "Buffet livre a R$ 79,90, das 11h30 às 13h30, com lentilha, lombo agridoce, salmão e massas. Veja o cardápio completo.",
+      "categoria": "Restaurante",
+      "data": "2026-12-31",
+      "imagem": "/blog/almoco-de-ano-novo-cardapio-1-de-janeiro/capa.webp",
+      "imagemVertical": "/blog/almoco-de-ano-novo-cardapio-1-de-janeiro/vertical.webp",
+      "destaqueAte": "2027-01-01",
+      "alt": "Buffet do Restaurante Complexo 34 com o título Almoço de Ano Novo"
+    },
+    {
       "slug": "horarios-de-ano-novo-complexo-34",
       "url": "/blog/horarios-de-ano-novo-complexo-34/",
       "titulo": "Horários de Ano Novo no Complexo 34",
